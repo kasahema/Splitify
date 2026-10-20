@@ -1,7 +1,12 @@
 
 import express from 'express';
+import authRoutes from './routes/authRoutes.js';
+import errorMiddleware from './middleware/errorMiddleware.js';
+import requestLogger from './middleware/requestLogger.js';
 
 const app = express();
+
+app.use(requestLogger);
 
 app.use(express.json());
 
@@ -12,5 +17,9 @@ app.get('/health', (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use('/auth', authRoutes);
+
+app.use(errorMiddleware);
 
 export default app;

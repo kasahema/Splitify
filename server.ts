@@ -2,21 +2,25 @@
 import app from './app.js';
 import {config} from './config/config.js';
 import sequelize from './connection/database.js';
+import logger from './utils/logger.js';
 
 const startServer = async (): Promise<void> => {
   try {
     await sequelize.authenticate();
 
-    console.log('Database connected successfully');
+    logger.info('Database connected successfully');
 
     app.listen(config.port, () => {
-      console.log(
-          `Splitify API running on port ${config.port}`,
-      );
+      logger.info('Splitify server started', {
+        port: config.port,
+        environment: config.nodeEnv,
+      });
     });
   } catch (error) {
-    console.error('Failed to start server:', error);
-    process.exit(1);
+    logger.error('Failed to start Splitify server', {
+      error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+    });
   }
 };
 
