@@ -3,6 +3,7 @@ import express from 'express';
 import authRoutes from './routes/authRoutes.js';
 import errorMiddleware from './middleware/errorMiddleware.js';
 import requestLogger from './middleware/requestLogger.js';
+import groupRoutes from './routes/groupRoutes.js';
 
 const app = express();
 
@@ -19,6 +20,8 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/auth', authRoutes);
+
+app.use('/groups', groupRoutes);
 
 app.use(errorMiddleware);
 
