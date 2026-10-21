@@ -6,6 +6,8 @@ import {
   updateProfile,
   changePassword,
   deleteAccount,
+  forgotPassword,
+  resetPassword,
 } from '../services/authService.js';
 
 import {AuthRequest} from '../middleware/authMiddleware.js';
@@ -70,6 +72,26 @@ export const deleteAccountController = async (
     res: Response,
 ): Promise<void> => {
   const result = await deleteAccount(req.userId!);
+
+  res.status(200).json(result);
+};
+
+export const forgotPasswordController = async (
+    req: Request,
+    res: Response,
+): Promise<void> => {
+  await forgotPassword(req.body.email);
+
+  res.status(200).json({
+    message: 'If the email is registered, a password reset link has been sent',
+  });
+};
+
+export const resetPasswordController = async (
+    req: Request,
+    res: Response,
+): Promise<void> => {
+  const result = await resetPassword(req.body);
 
   res.status(200).json(result);
 };

@@ -40,3 +40,12 @@ export const changePasswordSchema = Joi.object({
   currentPassword: Joi.string().required(),
   newPassword: Joi.string().min(8).max(128).required(),
 });
+
+export const forgotPasswordSchema = Joi.object({
+  email: Joi.string().trim().email().lowercase().required(),
+});
+
+export const resetPasswordSchema = Joi.object({
+  token: Joi.string().required(),
+  newPassword: Joi.string().min(8).max(128).required(),
+});

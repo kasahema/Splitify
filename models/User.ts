@@ -14,6 +14,8 @@ interface UserAttributes {
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date | null;
+  resetPasswordToken: string | null;
+  resetPasswordExpires: Date | null;
 }
 
 type UserCreationAttributes = Optional<
@@ -26,6 +28,7 @@ type UserCreationAttributes = Optional<
   | 'createdAt'
   | 'updatedAt'
   | 'deletedAt'
+  | 'resetPasswordToken' | 'resetPasswordExpires'
 >;
 
 interface UserInstance
@@ -71,6 +74,15 @@ const User = sequelize.define<UserInstance>(
         type: DataTypes.STRING(20),
         allowNull: false,
         defaultValue: 'active',
+      },
+      resetPasswordToken: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+
+      resetPasswordExpires: {
+        type: DataTypes.DATE,
+        allowNull: true,
       },
       createdAt: {
         type: DataTypes.DATE,

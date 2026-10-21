@@ -4,6 +4,9 @@ import User from '../models/User.js';
 import AppError from '../utils/AppError.js';
 import jwt from 'jsonwebtoken';
 import {config} from '../config/config.js';
+import {randomBytes, createHash} from 'node:crypto';
+import {sendPasswordResetEmail} from './emailService.js';
+import {Op} from 'sequelize';
 
 interface RegisterUserInput {
   name: string;
@@ -201,5 +204,74 @@ export const deleteAccount = async (userId: string) => {
 
   return {
     message: 'Account deleted successfully',
+  };
+};
+
+
+export const forgotPassword = async (email: string) => {
+  const user = await User.findOne({
+    where: {email, status: 'active'},
+  });
+
+  if (!user) {
+    return null;
+  }
+
+  const resetToken = randomBytes(32).toString('hex');
+
+  const hashedToken = createHash('sha256')
+      .update(resetToken)
+      .digest('hex');
+
+  const resetPasswordExpires = new Date(
+      Date.now() + 15 * 60 * 1000,
+  );
+
+  await user.update({
+    resetPasswordToken: hashedToken,
+    resetPasswordExpires,
+  });
+
+  await sendPasswordResetEmail(user.email, resetToken);
+};
+
+
+interface ResetPasswordInput {
+  token: string;
+  newPassword: string;
+}
+
+export const resetPassword = async ({
+  token,
+  newPassword,
+}: ResetPasswordInput) => {
+  const hashedToken = createHash('sha256')
+      .update(token)
+      .digest('hex');
+
+  const user = await User.findOne({
+    where: {
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: {
+        [Op.gt]: new Date(),
+      },
+      status: 'active',
+    },
+  });
+
+  if (!user) {
+    throw new AppError('Invalid or expired reset token', 400);
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+  await user.update({
+    password: hashedPassword,
+    resetPasswordToken: null,
+    resetPasswordExpires: null,
+  });
+
+  return {
+    message: 'Password reset successfully',
   };
 };
