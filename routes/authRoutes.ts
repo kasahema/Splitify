@@ -6,6 +6,7 @@ import {
   getMe,
   updateMe,
   changePasswordController,
+  deleteAccountController,
 } from '../controllers/authController.js';
 import {validate} from '../middleware/validate.js';
 import {
@@ -37,6 +38,12 @@ router.patch(
     authMiddleware,
     validate(changePasswordSchema),
     changePasswordController,
+);
+
+router.delete(
+    '/me',
+    authMiddleware,
+    deleteAccountController,
 );
 
 export default router;

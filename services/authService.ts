@@ -189,3 +189,17 @@ export const changePassword = async (
     message: 'Password changed successfully',
   };
 };
+
+export const deleteAccount = async (userId: string) => {
+  const user = await User.findByPk(userId);
+
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  await user.destroy();
+
+  return {
+    message: 'Account deleted successfully',
+  };
+};
