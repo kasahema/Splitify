@@ -19,3 +19,14 @@ export const registerSchema = Joi.object({
       .max(128)
       .required(),
 });
+
+export const loginSchema = Joi.object({
+  email: Joi.string()
+      .trim()
+      .email()
+      .lowercase()
+      .required(),
+
+  password: Joi.string()
+      .required(),
+});
