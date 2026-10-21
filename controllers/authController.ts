@@ -4,6 +4,7 @@ import {
   registerUser,
   loginUser,
   updateProfile,
+  changePassword,
 } from '../services/authService.js';
 
 import {AuthRequest} from '../middleware/authMiddleware.js';
@@ -52,4 +53,13 @@ export const updateMe = async (
     message: 'Profile updated successfully',
     user,
   });
+};
+
+export const changePasswordController = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+  const result = await changePassword(req.userId!, req.body);
+
+  res.status(200).json(result);
 };

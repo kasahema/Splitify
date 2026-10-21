@@ -143,3 +143,49 @@ export const updateProfile = async (
     defaultCurrency: user.defaultCurrency,
   };
 };
+
+interface ChangePasswordInput {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export const changePassword = async (
+    userId: string,
+    data: ChangePasswordInput,
+) => {
+  const user = await User.findByPk(userId);
+
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  if (user.status !== 'active') {
+    throw new AppError('Account is inactive', 403);
+  }
+
+  const isPasswordValid = await bcrypt.compare(
+      data.currentPassword,
+      user.password,
+  );
+
+  if (!isPasswordValid) {
+    throw new AppError('Current password is incorrect', 400);
+  }
+
+  if (data.currentPassword === data.newPassword) {
+    throw new AppError(
+        'New password must be different from current password',
+        400,
+    );
+  }
+
+  const hashedPassword = await bcrypt.hash(data.newPassword, 10);
+
+  await user.update({
+    password: hashedPassword,
+  });
+
+  return {
+    message: 'Password changed successfully',
+  };
+};

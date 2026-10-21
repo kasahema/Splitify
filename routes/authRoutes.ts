@@ -5,12 +5,14 @@ import {
   login,
   getMe,
   updateMe,
+  changePasswordController,
 } from '../controllers/authController.js';
 import {validate} from '../middleware/validate.js';
 import {
   registerSchema,
   loginSchema,
   updateProfileSchema,
+  changePasswordSchema,
 } from '../validations/authValidation.js';
 
 import authMiddleware from '../middleware/authMiddleware.js';
@@ -28,6 +30,13 @@ router.patch(
     authMiddleware,
     validate(updateProfileSchema),
     updateMe,
+);
+
+router.patch(
+    '/change-password',
+    authMiddleware,
+    validate(changePasswordSchema),
+    changePasswordController,
 );
 
 export default router;

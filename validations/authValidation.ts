@@ -35,3 +35,8 @@ export const updateProfileSchema = Joi.object({
   name: Joi.string().trim().min(2).max(100),
   phoneNumber: Joi.string().trim().min(10).max(15),
 }).min(1);
+
+export const changePasswordSchema = Joi.object({
+  currentPassword: Joi.string().required(),
+  newPassword: Joi.string().min(8).max(128).required(),
+});
