@@ -14,9 +14,29 @@ module.exports = {
         allowNull: false,
       },
 
-      description: {
-        type: Sequelize.TEXT,
+     image: {
+        type: Sequelize.STRING,
         allowNull: true,
+      },
+
+      category: {
+        type: Sequelize.ENUM(
+            'trip',
+            'home',
+            'couple',
+            'family',
+            'office',
+            'event',
+            'other',
+        ),
+        allowNull: false,
+        defaultValue: 'other',
+      },
+
+      status: {
+        type: Sequelize.ENUM('active', 'archived'),
+        allowNull: false,
+        defaultValue: 'active',
       },
 
       createdBy: {

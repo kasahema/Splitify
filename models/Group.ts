@@ -5,8 +5,11 @@ import sequelize from '../connection/database.js';
 interface GroupAttributes {
   id: string;
   name: string;
-  description: string | null;
+  image: string | null;
+  category: 'trip'
+  | 'home' | 'couple' | 'family' | 'office' | 'event' | 'other';
   createdBy: string;
+  status: 'active' | 'archived';
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date | null;
@@ -14,8 +17,13 @@ interface GroupAttributes {
 
 type GroupCreationAttributes = Optional<
   GroupAttributes,
-  'id' | 'description' | 'createdAt' |
-  'updatedAt' | 'deletedAt'
+  | 'id'
+  | 'image'
+  | 'category'
+  | 'status'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'deletedAt'
 >;
 
 interface GroupInstance
@@ -34,14 +42,33 @@ const Group = sequelize.define<GroupInstance>('Group', {
     allowNull: false,
   },
 
-  description: {
-    type: DataTypes.TEXT,
-    allowNull: true,
-  },
-
   createdBy: {
     type: DataTypes.UUID,
     allowNull: false,
+  },
+  image: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+
+  category: {
+    type: DataTypes.ENUM(
+        'trip',
+        'home',
+        'couple',
+        'family',
+        'office',
+        'event',
+        'other',
+    ),
+    allowNull: false,
+    defaultValue: 'other',
+  },
+
+  status: {
+    type: DataTypes.ENUM('active', 'archived'),
+    allowNull: false,
+    defaultValue: 'active',
   },
 
   createdAt: {

@@ -1,8 +1,20 @@
 import {Router} from 'express';
 import authMiddleware from '../middleware/authMiddleware.js';
 import {validate} from '../middleware/validate.js';
-import {createGroupSchema} from '../validations/groupValidation.js';
-import {createGroupController} from '../controllers/groupController.js';
+import {
+  createGroupSchema,
+  updateGroupSchema,
+  addGroupMemberSchema,
+} from '../validations/groupValidation.js';
+import {
+  createGroupController,
+  getUserGroupsController,
+  getGroupByIdController,
+  updateGroupController,
+  addGroupMemberController,
+  removeGroupMemberController,
+  archiveGroupController,
+} from '../controllers/groupController.js';
 
 const router = Router();
 
@@ -12,6 +24,32 @@ router.post(
     '/',
     validate(createGroupSchema),
     createGroupController,
+);
+
+router.get('/', getUserGroupsController);
+
+router.get('/:groupId', getGroupByIdController);
+
+router.patch(
+    '/:groupId',
+    validate(updateGroupSchema),
+    updateGroupController,
+);
+
+router.post(
+    '/:groupId/members',
+    validate(addGroupMemberSchema),
+    addGroupMemberController,
+);
+
+router.delete(
+    '/:groupId/members/:userId',
+    removeGroupMemberController,
+);
+
+router.patch(
+    '/:groupId/archive',
+    archiveGroupController,
 );
 
 export default router;

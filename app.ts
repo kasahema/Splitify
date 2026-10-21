@@ -4,6 +4,7 @@ import authRoutes from './routes/authRoutes.js';
 import errorMiddleware from './middleware/errorMiddleware.js';
 import requestLogger from './middleware/requestLogger.js';
 import groupRoutes from './routes/groupRoutes.js';
+import './models/associations.js';
 
 const app = express();
 
