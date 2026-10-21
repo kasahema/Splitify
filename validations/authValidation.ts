@@ -30,3 +30,8 @@ export const loginSchema = Joi.object({
   password: Joi.string()
       .required(),
 });
+
+export const updateProfileSchema = Joi.object({
+  name: Joi.string().trim().min(2).max(100),
+  phoneNumber: Joi.string().trim().min(10).max(15),
+}).min(1);

@@ -91,3 +91,55 @@ export const loginUser = async ({
     },
   };
 };
+
+export const getCurrentUser = async (userId: string) => {
+  const user = await User.findByPk(userId, {
+    attributes: [
+      'id',
+      'name',
+      'email',
+      'phoneNumber',
+      'profilePhoto',
+      'defaultCurrency',
+      'status',
+    ],
+  });
+
+  if (!user || user.status !== 'active') {
+    throw new AppError('User not found', 404);
+  }
+
+  return user;
+};
+
+
+interface UpdateProfileInput {
+  name?: string;
+  phoneNumber?: string;
+}
+
+export const updateProfile = async (
+    userId: string,
+    data: UpdateProfileInput,
+) => {
+  const user = await User.findByPk(userId);
+
+  if (!user) {
+    throw new AppError('User not found', 404);
+  }
+
+  if (user.status !== 'active') {
+    throw new AppError('Account is inactive', 403);
+  }
+
+  await user.update(data);
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    phoneNumber: user.phoneNumber,
+    profilePhoto: user.profilePhoto,
+    defaultCurrency: user.defaultCurrency,
+  };
+};

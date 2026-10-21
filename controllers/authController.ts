@@ -1,6 +1,13 @@
 
 import {Request, Response} from 'express';
-import {registerUser, loginUser} from '../services/authService.js';
+import {
+  registerUser,
+  loginUser,
+  updateProfile,
+} from '../services/authService.js';
+
+import {AuthRequest} from '../middleware/authMiddleware.js';
+import {getCurrentUser} from '../services/authService.js';
 
 export const register = async (
     req: Request,
@@ -23,5 +30,26 @@ export const login = async (
   res.status(200).json({
     message: 'Login successful',
     ...result,
+  });
+};
+
+export const getMe = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+  const user = await getCurrentUser(req.userId!);
+
+  res.status(200).json({user});
+};
+
+export const updateMe = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+  const user = await updateProfile(req.userId!, req.body);
+
+  res.status(200).json({
+    message: 'Profile updated successfully',
+    user,
   });
 };
