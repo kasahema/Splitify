@@ -1,0 +1,93 @@
+import {Response} from 'express';
+import {AuthRequest} from '../middleware/authMiddleware.js';
+import {
+  addFriend,
+  getFriends,
+  getFriendById,
+  inviteFriend,
+  archiveFriend,
+  removeFriend,
+} from '../services/friendService.js';
+
+export const addFriendController = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+  const friend = await addFriend(req.userId!, req.body);
+
+  res.status(201).json({
+    message: 'Friend added successfully',
+    friend,
+  });
+};
+
+
+export const getFriendsController = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+  const {search} = req.query as {search?: string};
+
+  const friends = await getFriends(req.userId!, search);
+
+  res.status(200).json({
+    friends,
+  });
+};
+
+
+export const getFriendByIdController = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+  const friend = await getFriendById(
+      req.userId!,
+      req.params.friendId as string,
+  );
+
+  res.status(200).json({
+    friend,
+  });
+};
+
+
+export const inviteFriendController = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+  const result = await inviteFriend(
+      req.userId!,
+      req.params.friendId as string,
+  );
+
+  res.status(200).json(result);
+};
+
+
+export const archiveFriendController = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+  const friend = await archiveFriend(
+      req.userId!,
+      req.params.friendId as string,
+  );
+
+  res.status(200).json({
+    message: 'Friend archived successfully',
+    friend,
+  });
+};
+
+
+export const removeFriendController = async (
+    req: AuthRequest,
+    res: Response,
+): Promise<void> => {
+  const result = await removeFriend(
+      req.userId!,
+      req.params.friendId as string,
+  );
+
+  res.status(200).json(result);
+};

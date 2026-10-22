@@ -5,6 +5,7 @@ import errorMiddleware from './middleware/errorMiddleware.js';
 import requestLogger from './middleware/requestLogger.js';
 import groupRoutes from './routes/groupRoutes.js';
 import './models/associations.js';
+import friendRoutes from './routes/friendRoutes.js';
 
 const app = express();
 
@@ -23,6 +24,8 @@ app.get('/health', (req, res) => {
 app.use('/auth', authRoutes);
 
 app.use('/groups', groupRoutes);
+
+app.use('/friends', friendRoutes);
 
 app.use(errorMiddleware);
 
