@@ -43,7 +43,7 @@ router.post(
 );
 
 router.delete(
-    '/:groupId/members/:userId',
+    '/:groupId/members/:membershipId',
     removeGroupMemberController,
 );
 

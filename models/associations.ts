@@ -1,3 +1,4 @@
+
 import User from './User.js';
 import Group from './Group.js';
 import GroupMember from './GroupMember.js';
@@ -60,6 +61,16 @@ Friend.belongsTo(User, {
 Friend.belongsTo(User, {
   foreignKey: 'friendUserId',
   as: 'registeredUser',
+});
+
+Friend.hasMany(GroupMember, {
+  foreignKey: 'friendId',
+  as: 'groupMemberships',
+});
+
+GroupMember.belongsTo(Friend, {
+  foreignKey: 'friendId',
+  as: 'friend',
 });
 
 export {User, Group, GroupMember, Friend};

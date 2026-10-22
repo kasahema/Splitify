@@ -1,17 +1,19 @@
+
 import {DataTypes, Model, Optional} from 'sequelize';
 import sequelize from '../connection/database.js';
 
 interface GroupMemberAttributes {
   id: string;
   groupId: string;
-  userId: string;
+  userId: string | null;
+  friendId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
 
 type GroupMemberCreationAttributes = Optional<
   GroupMemberAttributes,
-  'id' | 'createdAt' | 'updatedAt'
+  'id' | 'userId' | 'friendId' | 'createdAt' | 'updatedAt'
 >;
 
 export interface GroupMemberInstance
@@ -41,9 +43,18 @@ const GroupMember = sequelize.define<GroupMemberInstance>(
 
       userId: {
         type: DataTypes.UUID,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: 'users',
+          key: 'id',
+        },
+      },
+
+      friendId: {
+        type: DataTypes.UUID,
+        allowNull: true,
+        references: {
+          model: 'friends',
           key: 'id',
         },
       },

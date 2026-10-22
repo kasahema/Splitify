@@ -1,3 +1,4 @@
+
 import {Response} from 'express';
 import {AuthRequest} from '../middleware/authMiddleware.js';
 import {
@@ -65,6 +66,7 @@ export const updateGroupController = async (
   });
 };
 
+
 export const addGroupMemberController = async (
     req: AuthRequest,
     res: Response,
@@ -72,7 +74,7 @@ export const addGroupMemberController = async (
   const member = await addGroupMember(
       req.params.groupId as string,
       req.userId!,
-      req.body.email,
+      req.body,
   );
 
   res.status(201).json({
@@ -81,6 +83,7 @@ export const addGroupMemberController = async (
   });
 };
 
+
 export const removeGroupMemberController = async (
     req: AuthRequest,
     res: Response,
@@ -88,7 +91,7 @@ export const removeGroupMemberController = async (
   await removeGroupMember(
       req.params.groupId as string,
       req.userId!,
-      req.params.userId as string,
+      req.params.membershipId as string,
   );
 
   res.status(200).json({

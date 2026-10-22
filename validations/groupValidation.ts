@@ -35,5 +35,10 @@ export const updateGroupSchema = Joi.object({
 }).min(1);
 
 export const addGroupMemberSchema = Joi.object({
-  email: Joi.string().email().required(),
-});
+  email: Joi.string()
+      .trim()
+      .lowercase()
+      .email(),
+
+  friendId: Joi.string().uuid(),
+}).xor('email', 'friendId');
