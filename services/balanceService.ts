@@ -267,38 +267,48 @@ export const getFriendBalances = async (
       .filter((member) => myGroupIds.has(member.groupId))
       .map((member) => member.groupId);
 
+  const expenseConditions: (
+    {friendId: string; groupId:null}
+    | {groupId: {[Op.in]: string[]}}
+  )[] = [
+    {
+      friendId: friend.id,
+      groupId: null,
+    },
+  ];
+
+  if (sharedGroupIds.length > 0) {
+    expenseConditions.push({
+      groupId: {[Op.in]: sharedGroupIds},
+    });
+  }
+
   const expenses = await Expense.findAll({
     where: {
-      [Op.or]: [
-        {
-          friendId: friend.id,
-          groupId: null,
-        },
-        {
-          groupId: {[Op.in]: sharedGroupIds},
-        },
-      ],
+      [Op.or]: expenseConditions,
     },
     attributes: ['id', 'groupId', 'currency'],
   });
 
-  if (expenses.length === 0) {
-    return [];
-  }
-
   const expenseIds = expenses.map((expense) => expense.id);
 
-  const payers = await ExpensePayer.findAll({
-    where: {
-      expenseId: {[Op.in]: expenseIds},
-    },
-  });
+  const results = new Map<string, {
+    directExpenseBalance: bigint;
+    groupExpenseBalance: bigint;
+    settlementAdjustment: bigint;
+  }>();
 
-  const splits = await ExpenseSplit.findAll({
-    where: {
-      expenseId: {[Op.in]: expenseIds},
-    },
-  });
+  const ensureCurrency = (currency: string) => {
+    if (!results.has(currency)) {
+      results.set(currency, {
+        directExpenseBalance: 0n,
+        groupExpenseBalance: 0n,
+        settlementAdjustment: 0n,
+      });
+    }
+
+    return results.get(currency)!;
+  };
 
   const myKey = `user:${userId}`;
 
@@ -306,72 +316,135 @@ export const getFriendBalances = async (
     `user:${friendParticipant.userId}` :
     `friend:${friendParticipant.friendId}`;
 
-  const results = new Map<string, {
-    directExpenseBalance: bigint;
-    groupExpenseBalance: bigint;
-  }>();
+  if (expenseIds.length > 0) {
+    const payers = await ExpensePayer.findAll({
+      where: {
+        expenseId: {[Op.in]: expenseIds},
+      },
+    });
 
-  for (const expense of expenses) {
-    const expensePayers = payers.filter(
-        (payer) => payer.expenseId === expense.id,
-    );
+    const splits = await ExpenseSplit.findAll({
+      where: {
+        expenseId: {[Op.in]: expenseIds},
+      },
+    });
 
-    const expenseSplits = splits.filter(
-        (split) => split.expenseId === expense.id,
-    );
+    for (const expense of expenses) {
+      const expensePayers = payers.filter(
+          (payer) => payer.expenseId === expense.id,
+      );
 
-    const debts = calculateDebts(
-        expensePayers.map((payer) => ({
-          userId: payer.userId,
-          friendId: payer.friendId,
-          amount: payer.amountPaid,
-        })),
-        expenseSplits.map((split) => ({
-          userId: split.userId,
-          friendId: split.friendId,
-          amount: split.amountOwed,
-        })),
-    );
+      const expenseSplits = splits.filter(
+          (split) => split.expenseId === expense.id,
+      );
 
-    let pairBalance = 0n;
+      const debts = calculateDebts(
+          expensePayers.map((payer) => ({
+            userId: payer.userId,
+            friendId: payer.friendId,
+            amount: payer.amountPaid,
+          })),
+          expenseSplits.map((split) => ({
+            userId: split.userId,
+            friendId: split.friendId,
+            amount: split.amountOwed,
+          })),
+      );
 
-    for (const debt of debts) {
-      if (debt.from === friendKey && debt.to === myKey) {
-        pairBalance += BigInt(debt.amount);
+      let pairBalance = 0n;
+
+      for (const debt of debts) {
+        if (debt.from === friendKey && debt.to === myKey) {
+          pairBalance += BigInt(debt.amount);
+        }
+
+        if (debt.from === myKey && debt.to === friendKey) {
+          pairBalance -= BigInt(debt.amount);
+        }
       }
 
-      if (debt.from === myKey && debt.to === friendKey) {
-        pairBalance -= BigInt(debt.amount);
+      const balance = ensureCurrency(expense.currency);
+
+      if (expense.groupId) {
+        balance.groupExpenseBalance += pairBalance;
+      } else {
+        balance.directExpenseBalance += pairBalance;
       }
-    }
-
-    if (!results.has(expense.currency)) {
-      results.set(expense.currency, {
-        directExpenseBalance: 0n,
-        groupExpenseBalance: 0n,
-      });
-    }
-
-    const balance = results.get(expense.currency)!;
-
-    if (expense.groupId) {
-      balance.groupExpenseBalance += pairBalance;
-    } else {
-      balance.directExpenseBalance += pairBalance;
     }
   }
+
+  const settlementConditions: (
+    {friendId: string; groupId: null}
+  | {groupId: {[Op.in]: string[]}}
+  )[] = [
+    {
+      friendId: friend.id,
+      groupId: null,
+    },
+  ];
+
+  if (sharedGroupIds.length > 0) {
+    settlementConditions.push({
+      groupId: {[Op.in]: sharedGroupIds},
+    });
+  }
+
+
+  const settlements = await Settlement.findAll({
+    where: {
+      [Op.or]: settlementConditions,
+    },
+  });
+
+  for (const settlement of settlements) {
+    const amount = BigInt(settlement.amount);
+
+    const payerKey = settlement.paidByUserId ?
+    `user:${settlement.paidByUserId}` :
+    settlement.paidByFriendId ?
+      `friend:${settlement.paidByFriendId}` :
+      null;
+
+    const recipientKey = settlement.paidToUserId ?
+    `user:${settlement.paidToUserId}` :
+    settlement.paidToFriendId ?
+      `friend:${settlement.paidToFriendId}` :
+      null;
+
+    const friendPaidYou =
+    payerKey === friendKey && recipientKey === myKey;
+
+    const youPaidFriend =
+    payerKey === myKey && recipientKey === friendKey;
+
+    if (!friendPaidYou && !youPaidFriend) {
+      continue;
+    }
+
+    const balance = ensureCurrency(settlement.currency);
+
+    if (friendPaidYou) {
+      balance.settlementAdjustment -= amount;
+    } else {
+      balance.settlementAdjustment += amount;
+    }
+  }
+
 
   return Array.from(results.entries()).map(
       ([currency, balance]) => ({
         friendId,
         currency,
         directExpenseBalance:
-          balance.directExpenseBalance.toString(),
+        balance.directExpenseBalance.toString(),
         groupExpenseBalance:
-          balance.groupExpenseBalance.toString(),
+        balance.groupExpenseBalance.toString(),
+        settlementAdjustment:
+        balance.settlementAdjustment.toString(),
         netBalance: (
           balance.directExpenseBalance +
-          balance.groupExpenseBalance
+        balance.groupExpenseBalance +
+        balance.settlementAdjustment
         ).toString(),
       }),
   );

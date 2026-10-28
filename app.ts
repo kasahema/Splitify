@@ -9,6 +9,8 @@ import friendRoutes from './routes/friendRoutes.js';
 import expenseRoutes from './routes/expenseRoutes.js';
 import settlementRoutes from './routes/settlementRoutes.js';
 import activityRoutes from './routes/activityRoutes.js';
+import balancesRoutes from './routes/balancesRoutes.js';
+import dashboardRoute from './routes/dashboardRoute.js';
 
 const app = express();
 
@@ -36,6 +38,10 @@ app.use('/settlements', settlementRoutes);
 
 app.use('/activities', activityRoutes);
 
+app.use('/balances', balancesRoutes);
+
 app.use(errorMiddleware);
+
+app.use('/dashboard', dashboardRoute);
 
 export default app;
