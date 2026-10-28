@@ -16,6 +16,8 @@ import {
   archiveGroupController,
 } from '../controllers/groupController.js';
 
+import {getGroupBalancesController} from '../controllers/balanceController.js';
+
 const router = Router();
 
 router.use(authMiddleware);
@@ -51,5 +53,7 @@ router.patch(
     '/:groupId/archive',
     archiveGroupController,
 );
+
+router.get('/:groupId/balances', getGroupBalancesController);
 
 export default router;

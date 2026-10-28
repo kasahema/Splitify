@@ -20,8 +20,9 @@ export const register = async (
   const user = await registerUser(req.body);
 
   res.status(201).json({
+    success: true,
     message: 'User registered successfully',
-    user,
+    data: user,
   });
 };
 
@@ -32,6 +33,7 @@ export const login = async (
   const result = await loginUser(req.body);
 
   res.status(200).json({
+    success: true,
     message: 'Login successful',
     ...result,
   });
@@ -53,6 +55,7 @@ export const updateMe = async (
   const user = await updateProfile(req.userId!, req.body);
 
   res.status(200).json({
+    success: true,
     message: 'Profile updated successfully',
     user,
   });
@@ -73,7 +76,11 @@ export const deleteAccountController = async (
 ): Promise<void> => {
   const result = await deleteAccount(req.userId!);
 
-  res.status(200).json(result);
+  res.status(200).json({
+    success: true,
+    message: 'Account deleted',
+    data: result,
+  });
 };
 
 export const forgotPasswordController = async (
@@ -83,6 +90,7 @@ export const forgotPasswordController = async (
   await forgotPassword(req.body.email);
 
   res.status(200).json({
+    success: true,
     message: 'If the email is registered, a password reset link has been sent',
   });
 };

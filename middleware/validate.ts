@@ -1,11 +1,18 @@
+
 import {Request, Response, NextFunction} from 'express';
 import {ObjectSchema} from 'joi';
 
-export const validate = (schema: ObjectSchema) => {
+type ValidationSource = 'body' | 'query' | 'params';
+
+export const validate = (
+    schema: ObjectSchema,
+    source: ValidationSource = 'body',
+) => {
   return (req: Request, res: Response, next: NextFunction): void => {
-    const {error, value} = schema.validate(req.body, {
+    const {error, value} = schema.validate(req[source], {
       abortEarly: false,
       stripUnknown: true,
+      convert: true,
     });
 
     if (error) {
@@ -16,7 +23,13 @@ export const validate = (schema: ObjectSchema) => {
       return;
     }
 
-    req.body = value;
+    if (source === 'body') {
+      req.body = value;
+    } else if (source === 'query') {
+      Object.assign(req.query, value);
+    } else {
+      Object.assign(req.params, value);
+    }
 
     next();
   };

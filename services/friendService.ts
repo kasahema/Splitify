@@ -2,6 +2,8 @@ import {Op} from 'sequelize';
 import {Friend, User} from '../models/associations.js';
 import AppError from '../utils/AppError.js';
 import {sendFriendInvitationEmail} from './emailService.js';
+import sequelize from '../connection/database.js';
+import {createActivity} from './activityService.js';
 
 interface AddFriendInput {
   name?: string;
@@ -72,15 +74,35 @@ export const addFriend = async (
     }
   }
 
-  const friend = await Friend.create({
-    userId,
-    friendUserId: registeredUser?.id ?? null,
-    name: data.name?.trim() ?? registeredUser?.name ?? null,
-    email: email ?? registeredUser?.email ?? null,
-    phoneNumber: phoneNumber ?? registeredUser?.phoneNumber ?? null,
-  });
+  return sequelize.transaction(async (transaction) => {
+    const friend = await Friend.create(
+        {
+          userId,
+          friendUserId: registeredUser?.id ?? null,
+          name: data.name,
+          email: email ?? registeredUser?.email ?? null,
+          phoneNumber: phoneNumber ??
+            registeredUser?.phoneNumber ?? null,
+        },
+        {transaction},
+    );
 
-  return friend;
+    await createActivity({
+      actorUserId: userId,
+      action: 'FRIEND_CREATED',
+      entityType: 'Friend',
+      entityId: friend.id,
+      friendId: friend.id,
+      metadata: {
+        name: friend.name,
+        email: friend.email,
+        isRegisteredUser: Boolean(friend.friendUserId),
+      },
+      transaction,
+    });
+
+    return friend;
+  });
 };
 
 
@@ -193,6 +215,17 @@ export const inviteFriend = async (
       sender.name,
   );
 
+  await createActivity({
+    actorUserId: userId,
+    action: 'FRIEND_INVITATION_SENT',
+    entityType: 'Friend',
+    entityId: friend.id,
+    friendId: friend.id,
+    metadata: {
+      email: friend.email,
+    },
+  });
+
   return {
     message: 'Invitation sent successfully',
   };
@@ -203,26 +236,44 @@ export const archiveFriend = async (
     userId: string,
     friendId: string,
 ) => {
-  const friend = await Friend.findOne({
-    where: {
-      id: friendId,
-      userId,
-    },
+  return sequelize.transaction(async (transaction) => {
+    const friend = await Friend.findOne({
+      where: {
+        id: friendId,
+        userId,
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!friend) {
+      throw new AppError('Friend not found', 404);
+    }
+
+    if (friend.status === 'archived') {
+      throw new AppError('Friend is already archived', 409);
+    }
+
+    await friend.update(
+        {status: 'archived'},
+        {transaction},
+    );
+
+    await createActivity({
+      actorUserId: userId,
+      action: 'FRIEND_ARCHIVED',
+      entityType: 'Friend',
+      entityId: friend.id,
+      friendId: friend.id,
+      metadata: {
+        name: friend.name,
+        email: friend.email,
+      },
+      transaction,
+    });
+
+    return friend;
   });
-
-  if (!friend) {
-    throw new AppError('Friend not found', 404);
-  }
-
-  if (friend.status === 'archived') {
-    throw new AppError('Friend is already archived', 409);
-  }
-
-  await friend.update({
-    status: 'archived',
-  });
-
-  return friend;
 };
 
 
@@ -230,20 +281,37 @@ export const removeFriend = async (
     userId: string,
     friendId: string,
 ) => {
-  const friend = await Friend.findOne({
-    where: {
-      id: friendId,
-      userId,
-    },
+  return sequelize.transaction(async (transaction) => {
+    const friend = await Friend.findOne({
+      where: {
+        id: friendId,
+        userId,
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!friend) {
+      throw new AppError('Friend not found', 404);
+    }
+
+    await createActivity({
+      actorUserId: userId,
+      action: 'FRIEND_DELETED',
+      entityType: 'Friend',
+      entityId: friend.id,
+      friendId: friend.id,
+      metadata: {
+        name: friend.name,
+        email: friend.email,
+      },
+      transaction,
+    });
+
+    await friend.destroy({transaction});
+
+    return {
+      message: 'Friend removed successfully',
+    };
   });
-
-  if (!friend) {
-    throw new AppError('Friend not found', 404);
-  }
-
-  await friend.destroy();
-
-  return {
-    message: 'Friend removed successfully',
-  };
 };

@@ -12,6 +12,7 @@ const errorMiddleware = (
 ): void => {
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
+      success: false,
       message: err.message,
     });
     return;
@@ -19,6 +20,7 @@ const errorMiddleware = (
 
   if (err instanceof UniqueConstraintError) {
     res.status(409).json({
+      success: false,
       message: 'Resource already exists',
     });
     return;
@@ -30,6 +32,7 @@ const errorMiddleware = (
   });
 
   res.status(500).json({
+    success: false,
     message: 'Internal server error',
   });
 };

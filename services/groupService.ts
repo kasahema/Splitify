@@ -9,6 +9,8 @@ import {
   Friend,
 } from '../models/associations.js';
 
+import {createActivity} from './activityService.js';
+
 interface CreateGroupInput {
   name: string;
   description?: string;
@@ -60,6 +62,19 @@ export const createGroup = async (
         },
         {transaction},
     );
+
+    await createActivity({
+      actorUserId: userId,
+      action: 'GROUP_CREATED',
+      entityType: 'Group',
+      entityId: group.id,
+      groupId: group.id,
+      metadata: {
+        name: group.name,
+        category: group.category,
+      },
+      transaction,
+    });
 
     return group;
   });
@@ -170,15 +185,44 @@ export const updateGroup = async (
     userId: string,
     data: UpdateGroupInput,
 ) => {
-  const group = await requireGroupCreator(groupId, userId);
+  return sequelize.transaction(async (transaction) => {
+    const group = await Group.findByPk(groupId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
 
-  if (group.status === 'archived') {
-    throw new AppError('Archived groups cannot be edited', 400);
-  }
+    if (!group) {
+      throw new AppError('Group not found', 404);
+    }
 
-  await group.update(data);
+    if (group.createdBy !== userId) {
+      throw new AppError(
+          'Only the group creator can perform this operation',
+          403,
+      );
+    }
 
-  return group;
+    if (group.status === 'archived') {
+      throw new AppError('Archived groups cannot be edited', 400);
+    }
+
+    await group.update(data, {transaction});
+
+    await createActivity({
+      actorUserId: userId,
+      action: 'GROUP_UPDATED',
+      entityType: 'Group',
+      entityId: group.id,
+      groupId: group.id,
+      metadata: {
+        name: group.name,
+        category: group.category,
+      },
+      transaction,
+    });
+
+    return group;
+  });
 };
 
 
@@ -186,6 +230,40 @@ interface AddGroupMemberInput {
   email?: string;
   friendId?: string;
 }
+
+const createGroupMember = async (
+    groupId: string,
+    actorUserId: string,
+    memberData: {
+      userId: string | null;
+      friendId: string | null;
+    },
+) => {
+  return sequelize.transaction(async (transaction) => {
+    const member = await GroupMember.create(
+        {
+          groupId,
+          ...memberData,
+        },
+        {transaction},
+    );
+
+    await createActivity({
+      actorUserId,
+      action: 'GROUP_MEMBER_ADDED',
+      entityType: 'GroupMember',
+      entityId: member.id,
+      groupId,
+      metadata: {
+        userId: member.userId,
+        friendId: member.friendId,
+      },
+      transaction,
+    });
+
+    return member;
+  });
+};
 
 export const addGroupMember = async (
     groupId: string,
@@ -266,8 +344,7 @@ export const addGroupMember = async (
       );
     }
 
-    return GroupMember.create({
-      groupId,
+    return createGroupMember(groupId, userId, {
       userId: null,
       friendId: friend.id,
     });
@@ -331,8 +408,7 @@ export const addGroupMember = async (
       }
     }
 
-    return GroupMember.create({
-      groupId,
+    return createGroupMember(groupId, userId, {
       userId: registeredUser.id,
       friendId: null,
     });
@@ -390,8 +466,7 @@ export const addGroupMember = async (
     );
   }
 
-  return GroupMember.create({
-    groupId,
+  return createGroupMember(groupId, userId, {
     userId: null,
     friendId: friend.id,
   });
@@ -403,34 +478,65 @@ export const removeGroupMember = async (
     userId: string,
     membershipId: string,
 ) => {
-  const group = await requireGroupCreator(groupId, userId);
+  return sequelize.transaction(async (transaction) => {
+    const group = await Group.findByPk(groupId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
 
-  if (group.status === 'archived') {
-    throw new AppError(
-        'Cannot remove members from an archived group',
-        400,
-    );
-  }
+    if (!group) {
+      throw new AppError('Group not found', 404);
+    }
 
-  const member = await GroupMember.findOne({
-    where: {
-      id: membershipId,
+    if (group.createdBy !== userId) {
+      throw new AppError(
+          'Only the group creator can perform this operation',
+          403,
+      );
+    }
+
+    if (group.status === 'archived') {
+      throw new AppError(
+          'Cannot remove members from an archived group',
+          400,
+      );
+    }
+
+    const member = await GroupMember.findOne({
+      where: {
+        id: membershipId,
+        groupId,
+      },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!member) {
+      throw new AppError('Group member not found', 404);
+    }
+
+    if (member.userId === group.createdBy) {
+      throw new AppError(
+          'Group creator cannot be removed',
+          400,
+      );
+    }
+
+    await createActivity({
+      actorUserId: userId,
+      action: 'GROUP_MEMBER_REMOVED',
+      entityType: 'GroupMember',
+      entityId: member.id,
       groupId,
-    },
+      metadata: {
+        userId: member.userId,
+        friendId: member.friendId,
+      },
+      transaction,
+    });
+
+    await member.destroy({transaction});
   });
-
-  if (!member) {
-    throw new AppError('Group member not found', 404);
-  }
-
-  if (member.userId === group.createdBy) {
-    throw new AppError(
-        'Group creator cannot be removed',
-        400,
-    );
-  }
-
-  await member.destroy();
 };
 
 
@@ -438,15 +544,41 @@ export const archiveGroup = async (
     groupId: string,
     userId: string,
 ) => {
-  const group = await requireGroupCreator(groupId, userId);
+  return sequelize.transaction(async (transaction) => {
+    const group = await Group.findByPk(groupId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
 
-  if (group.status === 'archived') {
-    throw new AppError('Group is already archived', 409);
-  }
+    if (!group) {
+      throw new AppError('Group not found', 404);
+    }
 
-  await group.update({
-    status: 'archived',
+    if (group.createdBy !== userId) {
+      throw new AppError(
+          'Only the group creator can perform this operation',
+          403,
+      );
+    }
+
+    if (group.status === 'archived') {
+      throw new AppError('Group is already archived', 409);
+    }
+
+    await group.update({status: 'archived'}, {transaction});
+
+    await createActivity({
+      actorUserId: userId,
+      action: 'GROUP_ARCHIVED',
+      entityType: 'Group',
+      entityId: group.id,
+      groupId: group.id,
+      metadata: {
+        name: group.name,
+      },
+      transaction,
+    });
+
+    return group;
   });
-
-  return group;
 };

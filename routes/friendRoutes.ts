@@ -11,6 +11,8 @@ import {
   removeFriendController,
 } from '../controllers/friendController.js';
 
+import {getFriendBalancesController} from '../controllers/balanceController.js';
+
 const router = Router();
 
 router.use(authMiddleware);
@@ -45,5 +47,7 @@ router.delete(
     '/:friendId',
     removeFriendController,
 );
+
+router.get('/:friendId/balances', getFriendBalancesController);
 
 export default router;

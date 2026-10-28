@@ -18,8 +18,9 @@ export const createGroupController = async (
   const group = await createGroup(req.userId!, req.body);
 
   res.status(201).json({
+    success: true,
     message: 'Group created successfully',
-    group,
+    data: group,
   });
 };
 
@@ -30,8 +31,9 @@ export const getUserGroupsController = async (
   const groups = await getUserGroups(req.userId!);
 
   res.status(200).json({
+    success: true,
     message: 'Groups fetched successfully',
-    groups,
+    data: groups,
   });
 };
 
@@ -45,8 +47,9 @@ export const getGroupByIdController = async (
   );
 
   res.status(200).json({
+    success: true,
     message: 'Group details fetched successfully',
-    group,
+    data: group,
   });
 };
 
@@ -61,8 +64,9 @@ export const updateGroupController = async (
   );
 
   res.status(200).json({
+    success: true,
     message: 'Group updated successfully',
-    group,
+    data: group,
   });
 };
 
@@ -78,8 +82,9 @@ export const addGroupMemberController = async (
   );
 
   res.status(201).json({
+    success: true,
     message: 'Member added successfully',
-    member,
+    data: member,
   });
 };
 
@@ -95,6 +100,7 @@ export const removeGroupMemberController = async (
   );
 
   res.status(200).json({
+    success: true,
     message: 'Member removed successfully',
   });
 };
@@ -109,7 +115,8 @@ export const archiveGroupController = async (
   );
 
   res.status(200).json({
+    success: true,
     message: 'Group archived successfully',
-    group,
+    data: group,
   });
 };

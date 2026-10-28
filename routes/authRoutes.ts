@@ -20,13 +20,26 @@ import {
   resetPasswordSchema,
 } from '../validations/authValidation.js';
 
+import {
+  loginLimiter,
+  registerLimiter,
+  forgotPasswordLimiter,
+  resetPasswordLimiter,
+} from '../middleware/ratelimiter.js';
+
 import authMiddleware from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.post('/register', validate(registerSchema), register);
+router.post('/register',
+    registerLimiter,
+    validate(registerSchema),
+    register);
 
-router.post('/login', validate(loginSchema), login);
+router.post('/login',
+    loginLimiter,
+    validate(loginSchema),
+    login);
 
 router.get('/me', authMiddleware, getMe);
 
@@ -52,12 +65,14 @@ router.delete(
 
 router.post(
     '/forgot-password',
+    forgotPasswordLimiter,
     validate(forgotPasswordSchema),
     forgotPasswordController,
 );
 
 router.post(
     '/reset-password',
+    resetPasswordLimiter,
     validate(resetPasswordSchema),
     resetPasswordController,
 );

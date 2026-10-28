@@ -6,6 +6,9 @@ import requestLogger from './middleware/requestLogger.js';
 import groupRoutes from './routes/groupRoutes.js';
 import './models/associations.js';
 import friendRoutes from './routes/friendRoutes.js';
+import expenseRoutes from './routes/expenseRoutes.js';
+import settlementRoutes from './routes/settlementRoutes.js';
+import activityRoutes from './routes/activityRoutes.js';
 
 const app = express();
 
@@ -26,6 +29,12 @@ app.use('/auth', authRoutes);
 app.use('/groups', groupRoutes);
 
 app.use('/friends', friendRoutes);
+
+app.use('/expenses', expenseRoutes);
+
+app.use('/settlements', settlementRoutes);
+
+app.use('/activities', activityRoutes);
 
 app.use(errorMiddleware);
 

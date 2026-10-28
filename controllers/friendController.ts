@@ -16,8 +16,9 @@ export const addFriendController = async (
   const friend = await addFriend(req.userId!, req.body);
 
   res.status(201).json({
+    success: true,
     message: 'Friend added successfully',
-    friend,
+    data: friend,
   });
 };
 
@@ -31,7 +32,8 @@ export const getFriendsController = async (
   const friends = await getFriends(req.userId!, search);
 
   res.status(200).json({
-    friends,
+    success: true,
+    data: friends,
   });
 };
 
@@ -46,7 +48,8 @@ export const getFriendByIdController = async (
   );
 
   res.status(200).json({
-    friend,
+    success: true,
+    data: friend,
   });
 };
 
@@ -74,6 +77,7 @@ export const archiveFriendController = async (
   );
 
   res.status(200).json({
+    success: true,
     message: 'Friend archived successfully',
     friend,
   });
