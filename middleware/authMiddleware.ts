@@ -31,16 +31,12 @@ const authMiddleware = (
       typeof decoded === 'string' ||
       typeof decoded.userId !== 'string'
     ) {
-      throw new AppError('Invalid token payload', 401);
+      throw new AppError('Invalid token ', 401);
     }
 
     req.userId = decoded.userId;
     next();
   } catch (error) {
-    if (error instanceof AppError) {
-      throw error;
-    }
-
     if (error instanceof jwt.JsonWebTokenError) {
       throw new AppError('Invalid or expired token', 401);
     }

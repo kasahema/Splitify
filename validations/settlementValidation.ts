@@ -11,7 +11,11 @@ export const createSettlementSchema = Joi.object({
       .pattern(/^[1-9]\d*$/)
       .required(),
 
-  currency: Joi.string().length(3).uppercase().required(),
+  currency: Joi.string().
+      length(3).
+      uppercase().
+      valid('INR', 'USD', 'EUR').
+      required(),
 
   settlementDate: Joi.date().iso().required(),
 

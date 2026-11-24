@@ -24,6 +24,7 @@ export interface ExpenseAttributes {
   splitType: 'equal' | 'exact' | 'percentage' | 'shares';
   groupId: string | null;
   friendId: string | null;
+  receiptUrl: string | null;
   createdBy: string;
   notes: string | null;
   createdAt: Date;
@@ -33,7 +34,7 @@ export interface ExpenseAttributes {
 
 export type ExpenseCreationAttributes = Optional<
   ExpenseAttributes,
-  'id' | 'description' | 'category' | 'groupId' |
+  'id' | 'description' | 'category' | 'groupId' | 'receiptUrl' |
   'friendId' | 'notes' | 'createdAt' | 'updatedAt' | 'deletedAt'
 >;
 
@@ -109,6 +110,11 @@ const Expense = sequelize.define<ExpenseInstance>('Expense', {
       model: 'friends',
       key: 'id',
     },
+  },
+  receiptUrl: {
+    type: DataTypes.STRING(2048),
+    allowNull: true,
+    defaultValue: null,
   },
   createdBy: {
     type: DataTypes.UUID,

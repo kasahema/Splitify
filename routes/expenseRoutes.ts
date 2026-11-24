@@ -2,7 +2,10 @@
 import {Router} from 'express';
 import authMiddleware from '../middleware/authMiddleware.js';
 import {validate} from '../middleware/validate.js';
-import {createExpenseSchema} from '../validations/expenseValidation.js';
+import {
+  createExpenseSchema,
+  getExpensesQuerySchema,
+} from '../validations/expenseValidation.js';
 import {
   createExpenseController,
   getExpenseDetails,
@@ -23,7 +26,7 @@ router.post(
 
 router.get('/:expenseId', getExpenseDetails);
 
-router.get('/', getExpenses);
+router.get('/', validate(getExpensesQuerySchema, 'query'), getExpenses);
 
 router.patch('/:expenseId', editExpenseDetails);
 

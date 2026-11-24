@@ -6,7 +6,7 @@ import sequelize from '../connection/database.js';
 import {createActivity} from './activityService.js';
 
 interface AddFriendInput {
-  name?: string;
+  name : string;
   email?: string;
   phoneNumber?: string;
 }
@@ -52,20 +52,10 @@ export const addFriend = async (
   }
 
   if (conditions.length > 0) {
-    const duplicateConditions = [];
-
-    if (email) {
-      duplicateConditions.push({email});
-    }
-
-    if (phoneNumber) {
-      duplicateConditions.push({phoneNumber});
-    }
-
     const existingContact = await Friend.findOne({
       where: {
         userId,
-        [Op.or]: duplicateConditions,
+        [Op.or]: conditions,
       },
     });
 
@@ -106,28 +96,68 @@ export const addFriend = async (
 };
 
 
+export type GetFriendsFilters = {
+  search?: string;
+  status?: 'active' | 'archived';
+  sortBy?: 'name' | 'email' | 'createdAt';
+  sortOrder?: 'ASC' | 'DESC';
+  page?: number;
+  limit?: number;
+};
+
 export const getFriends = async (
     userId: string,
-    search?: string,
+    filters: GetFriendsFilters = {},
 ) => {
-  const where = {
+  const page = Math.max(1, filters.page ?? 1);
+  const limit = Math.min(100, Math.max(1, filters.limit ?? 10));
+  const offset = (page - 1) * limit;
+
+  const where: Record<string | symbol, unknown> = {
     userId,
-    status: 'active',
-    ...(search && {
-      [Op.or]: [
-        {name: {[Op.iLike]: `%${search}%`}},
-        {email: {[Op.iLike]: `%${search}%`}},
-        {phoneNumber: {[Op.iLike]: `%${search}%`}},
-      ],
-    }),
   };
 
-  const friends = await Friend.findAll({
+  where.status = filters.status ?? 'active';
+
+  const search = filters.search;
+
+  if (search) {
+    where[Op.or] = [
+      {name: {[Op.iLike]: `%${search}%`}},
+      {email: {[Op.iLike]: `%${search}%`}},
+      {phoneNumber: {[Op.iLike]: `%${search}%`}},
+    ];
+  }
+
+  const allowedSortFields = ['name', 'email', 'createdAt'] as const;
+
+  const sortBy = allowedSortFields.includes(
+      filters.sortBy as typeof allowedSortFields[number],
+  ) ?
+    filters.sortBy! :
+    'createdAt';
+
+  const sortOrder = filters.sortOrder === 'ASC' ? 'ASC' : 'DESC';
+
+  const {rows, count} = await Friend.findAndCountAll({
     where,
-    order: [['createdAt', 'DESC']],
+    order: [
+      [sortBy, sortOrder],
+      ['createdAt', 'DESC'],
+    ],
+    limit,
+    offset,
   });
 
-  return friends;
+  return {
+    friends: rows,
+    pagination: {
+      page,
+      limit,
+      totalItems: count,
+      totalPages: Math.ceil(count / limit),
+    },
+  };
 };
 
 

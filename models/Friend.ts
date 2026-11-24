@@ -5,7 +5,7 @@ export interface FriendAttributes {
   id: string;
   userId: string;
   friendUserId: string | null;
-  name: string | null;
+  name: string;
   email: string | null;
   phoneNumber: string | null;
   status: 'active' | 'archived';
@@ -16,7 +16,7 @@ export interface FriendAttributes {
 
 export type FriendCreationAttributes = Optional<
   FriendAttributes,
-  'id' | 'friendUserId' | 'name' | 'email' | 'phoneNumber' |
+  'id' | 'friendUserId' | 'email' | 'phoneNumber' |
   'status' | 'createdAt' | 'updatedAt' | 'deletedAt'
 >;
 

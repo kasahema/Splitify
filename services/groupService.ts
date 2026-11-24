@@ -80,7 +80,26 @@ export const createGroup = async (
   });
 };
 
-export const getUserGroups = async (userId: string) => {
+
+export type GetUserGroupsFilters = {
+  search?: string;
+  category?: 'trip' | 'home' | 'couple' | 'family' |
+    'office' | 'event' | 'other';
+  status?: 'active' | 'archived';
+  sortBy?: 'name' | 'category' | 'createdAt';
+  sortOrder?: 'ASC' | 'DESC';
+  page?: number;
+  limit?: number;
+};
+
+export const getUserGroups = async (
+    userId: string,
+    filters: GetUserGroupsFilters = {},
+) => {
+  const page = Math.max(1, filters.page ?? 1);
+  const limit = Math.min(100, Math.max(1, filters.limit ?? 10));
+  const offset = (page - 1) * limit;
+
   const memberships = await GroupMember.findAll({
     where: {userId},
     attributes: ['groupId'],
@@ -88,13 +107,67 @@ export const getUserGroups = async (userId: string) => {
 
   const groupIds = memberships.map((member) => member.groupId);
 
-  return Group.findAll({
-    where: {
-      id: {[Op.in]: groupIds},
-    },
-    order: [['createdAt', 'DESC']],
+  if (groupIds.length === 0) {
+    return {
+      groups: [],
+      pagination: {
+        page,
+        limit,
+        totalItems: 0,
+        totalPages: 0,
+      },
+    };
+  }
+
+  const where: Record<string | symbol, unknown> = {
+    id: {[Op.in]: groupIds},
+  };
+
+  if (filters.search) {
+    where.name = {
+      [Op.iLike]: `%${filters.search}%`,
+    };
+  }
+
+  if (filters.category) {
+    where.category = filters.category;
+  }
+
+  if (filters.status) {
+    where.status = filters.status;
+  }
+
+  const allowedSortFields = ['name', 'category', 'createdAt'] as const;
+
+  const sortBy = allowedSortFields.includes(
+      filters.sortBy as typeof allowedSortFields[number],
+  ) ?
+    filters.sortBy! :
+    'createdAt';
+
+  const sortOrder = filters.sortOrder === 'ASC' ? 'ASC' : 'DESC';
+
+  const {rows, count} = await Group.findAndCountAll({
+    where,
+    order: [
+      [sortBy, sortOrder],
+      ['createdAt', 'DESC'],
+    ],
+    limit,
+    offset,
   });
+
+  return {
+    groups: rows,
+    pagination: {
+      page,
+      limit,
+      totalItems: count,
+      totalPages: Math.ceil(count / limit),
+    },
+  };
 };
+
 
 export const getGroupById = async (
     groupId: string,

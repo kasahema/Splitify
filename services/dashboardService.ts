@@ -81,7 +81,7 @@ export const getDashboard = async (userId: string) => {
 
   const activityResult = await getActivities(userId, {
     page: 1,
-    limit: 5,
+    limit: 10,
   });
 
   return {

@@ -1,5 +1,7 @@
-
 import express from 'express';
+import cors from 'cors';
+import {config} from './config/config.js';
+
 import authRoutes from './routes/authRoutes.js';
 import errorMiddleware from './middleware/errorMiddleware.js';
 import requestLogger from './middleware/requestLogger.js';
@@ -13,6 +15,10 @@ import balancesRoutes from './routes/balancesRoutes.js';
 import dashboardRoute from './routes/dashboardRoute.js';
 
 const app = express();
+
+app.use(cors({
+  origin: config.frontendUrl,
+}));
 
 app.use(requestLogger);
 

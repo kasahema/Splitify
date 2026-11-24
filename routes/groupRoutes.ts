@@ -5,6 +5,7 @@ import {
   createGroupSchema,
   updateGroupSchema,
   addGroupMemberSchema,
+  getUserGroupsQuerySchema,
 } from '../validations/groupValidation.js';
 import {
   createGroupController,
@@ -18,6 +19,10 @@ import {
 
 import {getGroupBalancesController} from '../controllers/balanceController.js';
 
+import {
+  getGroupExpenseHistoryController,
+} from '../controllers/expenseController.js';
+
 const router = Router();
 
 router.use(authMiddleware);
@@ -28,7 +33,10 @@ router.post(
     createGroupController,
 );
 
-router.get('/', getUserGroupsController);
+router.get('/',
+    validate(getUserGroupsQuerySchema, 'query'),
+    getUserGroupsController,
+);
 
 router.get('/:groupId', getGroupByIdController);
 
@@ -55,5 +63,7 @@ router.patch(
 );
 
 router.get('/:groupId/balances', getGroupBalancesController);
+
+router.get('/:groupId/expenses', getGroupExpenseHistoryController);
 
 export default router;

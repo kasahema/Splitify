@@ -7,6 +7,7 @@ import {
   inviteFriend,
   archiveFriend,
   removeFriend,
+  type GetFriendsFilters,
 } from '../services/friendService.js';
 
 export const addFriendController = async (
@@ -27,13 +28,22 @@ export const getFriendsController = async (
     req: AuthRequest,
     res: Response,
 ): Promise<void> => {
-  const {search} = req.query as {search?: string};
+  const filters: GetFriendsFilters = {
+    search: req.query.search as string | undefined,
+    status: req.query.status as GetFriendsFilters['status'],
+    sortBy: req.query.sortBy as GetFriendsFilters['sortBy'],
+    sortOrder: req.query.sortOrder as GetFriendsFilters['sortOrder'],
+    page: Number(req.query.page) || 1,
+    limit: Number(req.query.limit) || 10,
+  };
 
-  const friends = await getFriends(req.userId!, search);
+  const result = await getFriends(req.userId!, filters);
 
   res.status(200).json({
     success: true,
-    data: friends,
+    message: 'Friends fetched successfully',
+    data: result.friends,
+    pagination: result.pagination,
   });
 };
 

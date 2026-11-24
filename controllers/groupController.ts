@@ -9,6 +9,7 @@ import {
   addGroupMember,
   removeGroupMember,
   archiveGroup,
+  type GetUserGroupsFilters,
 } from '../services/groupService.js';
 
 export const createGroupController = async (
@@ -28,7 +29,15 @@ export const getUserGroupsController = async (
     req: AuthRequest,
     res: Response,
 ): Promise<void> => {
-  const groups = await getUserGroups(req.userId!);
+  const groups = await getUserGroups(req.userId!, {
+    search: req.query.search as string | undefined,
+    category: req.query.category as GetUserGroupsFilters['category'],
+    status: req.query.status as GetUserGroupsFilters['status'],
+    sortBy: req.query.sortBy as GetUserGroupsFilters['sortBy'],
+    sortOrder: req.query.sortOrder as GetUserGroupsFilters['sortOrder'],
+    page: Number(req.query.page) || 1,
+    limit: Number(req.query.limit) || 10,
+  });
 
   res.status(200).json({
     success: true,

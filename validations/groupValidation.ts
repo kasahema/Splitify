@@ -42,3 +42,37 @@ export const addGroupMemberSchema = Joi.object({
 
   friendId: Joi.string().uuid(),
 }).xor('email', 'friendId');
+
+
+export const getUserGroupsQuerySchema = Joi.object({
+  search: Joi.string().trim().max(100).optional(),
+
+  category: Joi.string()
+      .valid(
+          'trip',
+          'home',
+          'couple',
+          'family',
+          'office',
+          'event',
+          'other',
+      )
+      .optional(),
+
+  status: Joi.string()
+      .valid('active', 'archived')
+      .optional(),
+
+  sortBy: Joi.string()
+      .valid('name', 'category', 'createdAt')
+      .optional(),
+
+  sortOrder: Joi.string()
+      .uppercase()
+      .valid('ASC', 'DESC')
+      .optional(),
+
+  page: Joi.number().integer().min(1).default(1),
+
+  limit: Joi.number().integer().min(1).max(100).default(10),
+});

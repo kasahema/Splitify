@@ -1,6 +1,9 @@
 
 import Joi from 'joi';
 
+
+const supportedCurrencies = ['INR', 'USD', 'EUR'];
+
 const personSchema = {
   userId: Joi.string().uuid(),
   friendId: Joi.string().uuid(),
@@ -57,7 +60,7 @@ export const createExpenseSchema = Joi.object({
   currency: Joi.string()
       .trim()
       .uppercase()
-      .length(3)
+      .valid(...supportedCurrencies)
       .required(),
 
   expenseDate: Joi.date().iso().required(),
@@ -85,6 +88,13 @@ export const createExpenseSchema = Joi.object({
   groupId: Joi.string().uuid(),
 
   friendId: Joi.string().uuid(),
+
+  receiptUrl: Joi.string()
+      .trim()
+      .uri({scheme: ['http', 'https']})
+      .max(2048)
+      .allow(null)
+      .optional(),
 
   notes: Joi.string().allow('', null),
 
@@ -127,7 +137,6 @@ export const createExpenseSchema = Joi.object({
 
 }).xor('groupId', 'friendId');
 
-
 export const updateExpenseSchema = Joi.object({
   title: Joi.string()
       .trim()
@@ -142,7 +151,7 @@ export const updateExpenseSchema = Joi.object({
   currency: Joi.string()
       .trim()
       .uppercase()
-      .length(3),
+      .valid(...supportedCurrencies),
 
   expenseDate: Joi.date().iso(),
 
@@ -167,6 +176,13 @@ export const updateExpenseSchema = Joi.object({
       'shares',
   ),
 
+  receiptUrl: Joi.string()
+      .trim()
+      .uri({scheme: ['http', 'https']})
+      .max(2048)
+      .allow(null)
+      .optional(),
+
   notes: Joi.string().allow('', null),
 
   payers: Joi.array()
@@ -185,3 +201,49 @@ export const updateExpenseSchema = Joi.object({
 }).min(1);
 
 
+export const getExpensesQuerySchema = Joi.object({
+  search: Joi.string().trim().max(100).optional(),
+
+  startDate: Joi.date().iso().optional(),
+  endDate: Joi.date().iso().optional(),
+
+  groupId: Joi.string().uuid().optional(),
+  friendId: Joi.string().uuid().optional(),
+
+  category: Joi.string().valid(
+      'food',
+      'travel',
+      'rent',
+      'groceries',
+      'utilities',
+      'entertainment',
+      'fuel',
+      'shopping',
+      'medical',
+      'subscription',
+      'other',
+  ).optional(),
+
+  currency: Joi.string()
+      .trim()
+      .uppercase()
+      .valid(...supportedCurrencies)
+      .optional(),
+
+  minAmount: Joi.string().pattern(/^\d+$/).optional(),
+  maxAmount: Joi.string().pattern(/^\d+$/).optional(),
+
+  paidBy: Joi.string().uuid().optional(),
+
+  sortBy: Joi.string()
+      .valid('expenseDate', 'createdAt', 'amount', 'title')
+      .optional(),
+
+  sortOrder: Joi.string()
+      .uppercase()
+      .valid('ASC', 'DESC')
+      .optional(),
+
+  page: Joi.number().integer().min(1).default(1),
+  limit: Joi.number().integer().min(1).max(100).default(10),
+}).with('startDate', 'endDate');

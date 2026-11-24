@@ -1,4 +1,6 @@
 
+import AppError from '../../utils/AppError.js';
+
 type ParticipantAmount = {
   userId: string | null;
   friendId: string | null;
@@ -13,19 +15,23 @@ type Debt = {
 
 const getParticipantKey = (
     participant: {
-      userId: string | null;
-      friendId: string | null;
-    },
+    userId: string | null;
+    friendId: string | null;
+  },
 ): string => {
-  if (participant.userId) {
-    return `user:${participant.userId}`;
+  const hasUserId = Boolean(participant.userId);
+  const hasFriendId = Boolean(participant.friendId);
+
+  if (hasUserId === hasFriendId) {
+    throw new AppError(
+        'Participant must have exactly one identity',
+        400,
+    );
   }
 
-  if (participant.friendId) {
-    return `friend:${participant.friendId}`;
-  }
-
-  throw new Error('Invalid participant');
+  return hasUserId ?
+    `user:${participant.userId}` :
+    `friend:${participant.friendId}`;
 };
 
 export const calculateDebts = (
