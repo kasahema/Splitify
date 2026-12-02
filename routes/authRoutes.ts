@@ -5,7 +5,6 @@ import {
   login,
   getMe,
   updateMe,
-  changePasswordController,
   deleteAccountController,
   forgotPasswordController,
   resetPasswordController,
@@ -15,7 +14,6 @@ import {
   registerSchema,
   loginSchema,
   updateProfileSchema,
-  changePasswordSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
 } from '../validations/authValidation.js';
@@ -48,13 +46,6 @@ router.patch(
     authMiddleware,
     validate(updateProfileSchema),
     updateMe,
-);
-
-router.patch(
-    '/reset-password',
-    authMiddleware,
-    validate(changePasswordSchema),
-    changePasswordController,
 );
 
 router.delete(

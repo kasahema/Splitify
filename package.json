@@ -2,16 +2,17 @@
   "name": "splitify-backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.ts",
   "scripts": {
     "dev": "node --env-file=.env --import tsx --watch server.ts",
     "build": "tsc",
     "start": "node --env-file=.env dist/server.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
+    "fix": "eslint . --fix",
     "db:migrate": "node --env-file=.env ./node_modules/sequelize-cli/lib/sequelize db:migrate",
-    "db:migrate:undo": "node --env-file=.env ./node_modules/sequelize-cli/lib/sequelize db:migrate:undo"
+    "db:migrate:undo": "node --env-file=.env ./node_modules/sequelize-cli/lib/sequelize db:migrate:undo",
+    "db:migartion:create":"sequelize-cli migration:generate"
   },
   "keywords": [],
   "author": "",
@@ -27,7 +28,6 @@
     "jsonwebtoken": "^9.0.3",
     "nodemailer": "^10.1.7",
     "pg": "^8.23.1",
-    "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.8",
     "winston": "^3.19.0"
   },

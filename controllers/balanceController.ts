@@ -40,7 +40,6 @@ export const getFriendBalancesController = async (
   });
 };
 
-
 export const getOverallBalanceController = async (
     req: AuthRequest,
     res:Response,

@@ -11,12 +11,14 @@ import {Op} from 'sequelize';
 interface RegisterUserInput {
   name: string;
   email: string;
+  phoneNumber:string,
   password: string;
 }
 
 export const registerUser = async ({
   name,
   email,
+  phoneNumber,
   password,
 }: RegisterUserInput) => {
   const existingUser = await User.findOne({
@@ -32,12 +34,14 @@ export const registerUser = async ({
   const user = await User.create({
     name,
     email,
+    phoneNumber,
     password: hashedPassword,
   });
 
   return {
     id: user.id,
     name: user.name,
+    phoneNumber: user.phoneNumber,
     email: user.email,
     defaultCurrency: user.defaultCurrency,
   };
@@ -119,6 +123,8 @@ export const getCurrentUser = async (userId: string) => {
 interface UpdateProfileInput {
   name?: string;
   phoneNumber?: string;
+  defaultCurrencycurrency?:string;
+  profilePhoto?:string;
 }
 
 export const updateProfile = async (
@@ -144,52 +150,6 @@ export const updateProfile = async (
     phoneNumber: user.phoneNumber,
     profilePhoto: user.profilePhoto,
     defaultCurrency: user.defaultCurrency,
-  };
-};
-
-interface ChangePasswordInput {
-  currentPassword: string;
-  newPassword: string;
-}
-
-export const changePassword = async (
-    userId: string,
-    data: ChangePasswordInput,
-) => {
-  const user = await User.findByPk(userId);
-
-  if (!user) {
-    throw new AppError('User not found', 404);
-  }
-
-  if (user.status !== 'active') {
-    throw new AppError('Account is inactive', 403);
-  }
-
-  const isPasswordValid = await bcrypt.compare(
-      data.currentPassword,
-      user.password,
-  );
-
-  if (!isPasswordValid) {
-    throw new AppError('Current password is incorrect', 400);
-  }
-
-  if (data.currentPassword === data.newPassword) {
-    throw new AppError(
-        'New password must be different from current password',
-        400,
-    );
-  }
-
-  const hashedPassword = await bcrypt.hash(data.newPassword, 10);
-
-  await user.update({
-    password: hashedPassword,
-  });
-
-  return {
-    message: 'Password changed successfully',
   };
 };
 

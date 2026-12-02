@@ -156,7 +156,7 @@ export const calculatePercentageSplits = (
 
   const seen = new Set<string>();
 
-  const scale = 1000000n;
+  const scale = 1000n;
   const hundredPercent = 100n * scale;
 
   let totalPercentage = 0n;
@@ -187,9 +187,9 @@ export const calculatePercentageSplits = (
 
     const percentageText = split.splitValue.toString();
 
-    if (!/^\d+(\.\d{1,6})?$/.test(percentageText)) {
+    if (!/^\d+(\.\d{1,3})?$/.test(percentageText)) {
       throw new AppError(
-          'Percentage can have at most 6 decimal places',
+          'Percentage can have at most 3 decimal places',
           400,
       );
     }
@@ -197,7 +197,7 @@ export const calculatePercentageSplits = (
     const [whole, fraction = ''] = percentageText.split('.');
 
     const percentageUnits = BigInt(whole) * scale +
-        BigInt(fraction.padEnd(6, '0') || '0');
+        BigInt(fraction.padEnd(3, '0') || '0');
 
     totalPercentage += percentageUnits;
 

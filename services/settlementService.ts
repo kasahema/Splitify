@@ -2,6 +2,7 @@ import {
   Settlement,
   Friend,
   GroupMember,
+  User,
 } from '../models/associations.js';
 import AppError from '../utils/AppError.js';
 import {requireExpenseGroupAccess} from './expenses/expenseAccessService.js';
@@ -167,7 +168,30 @@ export const getSettlementById = async (
     userId: string,
     settlementId: string,
 ) => {
-  const settlement = await Settlement.findByPk(settlementId);
+  const settlement = await Settlement.findByPk(settlementId, {
+    include: [
+      {
+        model: User,
+        as: 'paidByUser',
+        attributes: ['id', 'name', 'email'],
+      },
+      {
+        model: Friend,
+        as: 'paidByFriend',
+        attributes: ['id', 'name', 'email'],
+      },
+      {
+        model: User,
+        as: 'paidToUser',
+        attributes: ['id', 'name', 'email'],
+      },
+      {
+        model: Friend,
+        as: 'paidToFriend',
+        attributes: ['id', 'name', 'email'],
+      },
+    ],
+  });
 
   if (!settlement) {
     throw new AppError('Settlement not found', 404);
@@ -298,6 +322,28 @@ export const getFriendSettlementHistory = async (
       friendId,
       groupId: null,
     },
+    include: [
+      {
+        model: User,
+        as: 'paidByUser',
+        attributes: ['id', 'name', 'email'],
+      },
+      {
+        model: Friend,
+        as: 'paidByFriend',
+        attributes: ['id', 'name', 'email'],
+      },
+      {
+        model: User,
+        as: 'paidToUser',
+        attributes: ['id', 'name', 'email'],
+      },
+      {
+        model: Friend,
+        as: 'paidToFriend',
+        attributes: ['id', 'name', 'email'],
+      },
+    ],
     order: [['createdAt', 'DESC']],
   });
 
@@ -315,6 +361,28 @@ export const getGroupSettlementHistory = async (
     where: {
       groupId,
     },
+    include: [
+      {
+        model: User,
+        as: 'paidByUser',
+        attributes: ['id', 'name', 'email'],
+      },
+      {
+        model: Friend,
+        as: 'paidByFriend',
+        attributes: ['id', 'name', 'email'],
+      },
+      {
+        model: User,
+        as: 'paidToUser',
+        attributes: ['id', 'name', 'email'],
+      },
+      {
+        model: Friend,
+        as: 'paidToFriend',
+        attributes: ['id', 'name', 'email'],
+      },
+    ],
     order: [['createdAt', 'DESC']],
   });
 

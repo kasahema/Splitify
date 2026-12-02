@@ -196,5 +196,3 @@ export const getGroupExpenseHistoryController = async (
     next(error);
   }
 };
-
-

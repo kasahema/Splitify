@@ -31,8 +31,7 @@ export const addFriend = async (
       where: {
         [Op.or]: conditions,
       },
-    }) :
-    null;
+    }) : null;
 
   if (registeredUser?.id === userId) {
     throw new AppError('You cannot add yourself as a friend', 400);
@@ -260,52 +259,6 @@ export const inviteFriend = async (
     message: 'Invitation sent successfully',
   };
 };
-
-
-export const archiveFriend = async (
-    userId: string,
-    friendId: string,
-) => {
-  return sequelize.transaction(async (transaction) => {
-    const friend = await Friend.findOne({
-      where: {
-        id: friendId,
-        userId,
-      },
-      transaction,
-      lock: transaction.LOCK.UPDATE,
-    });
-
-    if (!friend) {
-      throw new AppError('Friend not found', 404);
-    }
-
-    if (friend.status === 'archived') {
-      throw new AppError('Friend is already archived', 409);
-    }
-
-    await friend.update(
-        {status: 'archived'},
-        {transaction},
-    );
-
-    await createActivity({
-      actorUserId: userId,
-      action: 'FRIEND_ARCHIVED',
-      entityType: 'Friend',
-      entityId: friend.id,
-      friendId: friend.id,
-      metadata: {
-        name: friend.name,
-        email: friend.email,
-      },
-      transaction,
-    });
-
-    return friend;
-  });
-};
-
 
 export const removeFriend = async (
     userId: string,

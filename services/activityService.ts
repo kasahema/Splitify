@@ -1,4 +1,3 @@
-
 import {Transaction} from 'sequelize';
 import {Activity} from '../models/associations.js';
 import {Op} from 'sequelize';

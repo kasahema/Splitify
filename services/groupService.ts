@@ -84,7 +84,7 @@ export const createGroup = async (
 export type GetUserGroupsFilters = {
   search?: string;
   category?: 'trip' | 'home' | 'couple' | 'family' |
-    'office' | 'event' | 'other';
+  'office' | 'event' | 'other';
   status?: 'active' | 'archived';
   sortBy?: 'name' | 'category' | 'createdAt';
   sortOrder?: 'ASC' | 'DESC';
@@ -141,9 +141,7 @@ export const getUserGroups = async (
 
   const sortBy = allowedSortFields.includes(
       filters.sortBy as typeof allowedSortFields[number],
-  ) ?
-    filters.sortBy! :
-    'createdAt';
+  ) ? filters.sortBy! : 'createdAt';
 
   const sortOrder = filters.sortOrder === 'ASC' ? 'ASC' : 'DESC';
 
@@ -178,7 +176,7 @@ export const getGroupById = async (
   });
 
   if (!membership) {
-    throw new AppError('Group not found', 404);
+    throw new AppError('You are not a Member of this Group', 404);
   }
 
   const group = await Group.findByPk(groupId);
@@ -223,7 +221,7 @@ export const getGroupById = async (
         userId: member.userId,
         friendId: null,
         type: 'registered',
-        user: user ?? null,
+        user: user,
       };
     }
 
@@ -236,7 +234,7 @@ export const getGroupById = async (
       userId: null,
       friendId: member.friendId,
       type: 'placeholder',
-      friend: friend ?? null,
+      friend: friend,
     };
   });
 
@@ -346,10 +344,7 @@ export const addGroupMember = async (
   const group = await requireGroupCreator(groupId, userId);
 
   if (group.status === 'archived') {
-    throw new AppError(
-        'Cannot add members to an archived group',
-        400,
-    );
+    throw new AppError('Cannot add members to an archived group', 400);
   }
 
   if (data.friendId) {
@@ -402,7 +397,6 @@ export const addGroupMember = async (
       }
     }
 
-
     const existing = await GroupMember.findOne({
       where: {
         groupId,
@@ -445,7 +439,6 @@ export const addGroupMember = async (
           409,
       );
     }
-
 
     const matchingFriends = await Friend.findAll({
       where: {
@@ -500,28 +493,6 @@ export const addGroupMember = async (
     throw new AppError(
         'No registered user or placeholder friend found with this email',
         404,
-    );
-  }
-
-
-  if (friend.friendUserId) {
-    const existingRegisteredMember = await GroupMember.findOne({
-      where: {
-        groupId,
-        userId: friend.friendUserId,
-      },
-    });
-
-    if (existingRegisteredMember) {
-      throw new AppError(
-          'This person is already a registered group member',
-          409,
-      );
-    }
-
-    throw new AppError(
-        'This friend has a registered account. Add them using their email',
-        400,
     );
   }
 

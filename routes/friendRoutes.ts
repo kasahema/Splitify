@@ -10,7 +10,6 @@ import {
   getFriendsController,
   getFriendByIdController,
   inviteFriendController,
-  archiveFriendController,
   removeFriendController,
 } from '../controllers/friendController.js';
 
@@ -44,11 +43,6 @@ router.get(
 router.post(
     '/:friendId/invite',
     inviteFriendController,
-);
-
-router.patch(
-    '/:friendId/archive',
-    archiveFriendController,
 );
 
 router.delete(

@@ -6,6 +6,7 @@ import {
   ExpenseSplit,
   Friend,
   Group,
+  User,
 } from '../../models/associations.js';
 import AppError from '../../utils/AppError.js';
 import sequelize from '../../connection/database.js';
@@ -347,10 +348,34 @@ export const getExpenseById = async (
 
   const payers = await ExpensePayer.findAll({
     where: {expenseId},
+    include: [
+      {
+        model: User,
+        as: 'user',
+        attributes: ['id', 'name', 'email'],
+      },
+      {
+        model: Friend,
+        as: 'friend',
+        attributes: ['id', 'name', 'email'],
+      },
+    ],
   });
 
   const splits = await ExpenseSplit.findAll({
     where: {expenseId},
+    include: [
+      {
+        model: User,
+        as: 'user',
+        attributes: ['id', 'name', 'email'],
+      },
+      {
+        model: Friend,
+        as: 'friend',
+        attributes: ['id', 'name', 'email'],
+      },
+    ],
   });
 
   return {

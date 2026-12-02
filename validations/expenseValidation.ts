@@ -1,6 +1,4 @@
-
 import Joi from 'joi';
-
 
 const supportedCurrencies = ['INR', 'USD', 'EUR'];
 
@@ -16,7 +14,6 @@ const payerSchema = Joi.object({
       .pattern(/^[1-9]\d*$/)
       .required(),
 }).xor('userId', 'friendId');
-
 
 const splitPersonSchema = Joi.object({
   userId: Joi.string().uuid(),

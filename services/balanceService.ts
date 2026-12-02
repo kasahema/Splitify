@@ -23,7 +23,6 @@ type ParticipantBalance = {
   settlementAdjustment: bigint;
 };
 
-
 export const getGroupBalances = async (
     userId: string,
     groupId: string,
@@ -90,7 +89,6 @@ export const getGroupBalances = async (
   for (const friend of friends) {
     participantNames.set(`friend:${friend.id}`, friend.name!);
   }
-
 
   const results = [];
 

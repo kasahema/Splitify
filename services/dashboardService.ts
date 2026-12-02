@@ -34,8 +34,7 @@ export const getDashboard = async (userId: string) => {
       order: [['createdAt', 'DESC']],
       limit: 5,
       attributes: ['id', 'name', 'createdAt'],
-    }) :
-    [];
+    }) : [];
 
   const groups = await Promise.all(
       groupRecords.map(async (group) => {

@@ -9,7 +9,7 @@ export const validate = (
     source: ValidationSource = 'body',
 ) => {
   return (req: Request, res: Response, next: NextFunction): void => {
-    const {error, value} = schema.validate(req[source], {
+    const {error} = schema.validate(req[source], {
       abortEarly: false,
       stripUnknown: true,
       convert: true,
@@ -21,14 +21,6 @@ export const validate = (
         errors: error.details.map((detail) => detail.message),
       });
       return;
-    }
-
-    if (source === 'body') {
-      req.body = value;
-    } else if (source === 'query') {
-      Object.assign(req.query, value);
-    } else {
-      Object.assign(req.params, value);
     }
 
     next();

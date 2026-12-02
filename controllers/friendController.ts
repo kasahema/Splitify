@@ -5,7 +5,6 @@ import {
   getFriends,
   getFriendById,
   inviteFriend,
-  archiveFriend,
   removeFriend,
   type GetFriendsFilters,
 } from '../services/friendService.js';
@@ -75,24 +74,6 @@ export const inviteFriendController = async (
 
   res.status(200).json(result);
 };
-
-
-export const archiveFriendController = async (
-    req: AuthRequest,
-    res: Response,
-): Promise<void> => {
-  const friend = await archiveFriend(
-      req.userId!,
-      req.params.friendId as string,
-  );
-
-  res.status(200).json({
-    success: true,
-    message: 'Friend archived successfully',
-    friend,
-  });
-};
-
 
 export const removeFriendController = async (
     req: AuthRequest,
