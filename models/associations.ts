@@ -8,6 +8,7 @@ import ExpensePayer from './ExpensePayer.js';
 import ExpenseSplit from './ExpenseSplit.js';
 import Settlement from './Settlement.js';
 import Activity from './Activity.js';
+import Notifications from './Notifications.js';
 
 User.hasMany(Group, {
   foreignKey: 'createdBy',
@@ -235,6 +236,16 @@ Activity.belongsTo(Friend, {
   as: 'friend',
 });
 
+User.hasMany(Notifications, {
+  foreignKey: 'userId',
+  as: 'notifications',
+});
+
+Notifications.belongsTo(User, {
+  foreignKey: 'userId',
+  as: 'user',
+});
+
 export {
   User,
   Group,
@@ -245,4 +256,5 @@ export {
   ExpenseSplit,
   Settlement,
   Activity,
+  Notifications,
 };

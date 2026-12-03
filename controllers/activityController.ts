@@ -1,6 +1,6 @@
 import type {Response, NextFunction} from 'express';
 import type {AuthRequest} from '../middleware/authMiddleware.js';
-import {getActivities} from '../services/activityService.js';
+import {getActivities} from '../services/index.js';
 
 export const getActivitiesController = async (
     req: AuthRequest,

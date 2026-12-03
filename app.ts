@@ -14,6 +14,7 @@ import activityRoutes from './routes/activityRoutes.js';
 import balancesRoutes from './routes/balancesRoutes.js';
 import dashboardRoute from './routes/dashboardRoute.js';
 import helmet from 'helmet';
+import notificationsRoute from './routes/notificationsRoutes.js';
 
 const app = express();
 
@@ -49,6 +50,8 @@ app.use('/activities', activityRoutes);
 app.use('/balances', balancesRoutes);
 
 app.use('/dashboard', dashboardRoute);
+
+app.use('/notifications', notificationsRoute);
 
 app.use(errorMiddleware);
 

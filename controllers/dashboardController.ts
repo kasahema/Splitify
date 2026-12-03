@@ -1,6 +1,6 @@
 import type {Response, NextFunction} from 'express';
 import type {AuthRequest} from '../middleware/authMiddleware.js';
-import {getDashboard} from '../services/dashboardService.js';
+import {getDashboard} from '../services/index.js';
 
 export const getDashboardController = async (
     req: AuthRequest,

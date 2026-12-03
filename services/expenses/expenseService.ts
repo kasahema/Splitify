@@ -36,6 +36,7 @@ import type {
 } from './expensePayerService.js';
 
 import {createActivity} from '../activityService.js';
+import {createBulkNotifications} from '../index.js';
 
 type CreateGroupExpenseInput = {
   title: string;
@@ -76,6 +77,26 @@ const validateExpenseAmount = (amount: string) => {
   }
 
   return value;
+};
+
+type NotificationParticipant = {
+  userId?: string | null;
+};
+
+const getNotificationRecipientIds = (
+    participants: NotificationParticipant[],
+    actorUserId: string,
+): string[] => {
+  return [
+    ...new Set(
+        participants
+            .map((participant) => participant.userId)
+            .filter(
+                (id): id is string =>
+                  typeof id === 'string' && id !== actorUserId,
+            ),
+    ),
+  ];
 };
 
 export const createGroupExpense = async (
@@ -203,6 +224,28 @@ export const createGroupExpense = async (
       },
       transaction,
     });
+    const notificationUserIds = getNotificationRecipientIds(
+        [
+          ...validatedPayers,
+          ...calculatedSplits,
+        ],
+        userId,
+    );
+
+    const creator = await User.findByPk(userId, {
+      attributes: ['name'],
+      transaction,
+    });
+
+    await createBulkNotifications(
+        notificationUserIds,
+        {
+          name: 'New expense',
+          message: `${creator?.name} added a new expense : ${expense.title}.`,
+          type: 'expense_created',
+        },
+        transaction,
+    );
     return expense;
   });
 };
@@ -316,6 +359,27 @@ export const createFriendExpense = async (
       },
       transaction,
     });
+    const notificationUserIds = getNotificationRecipientIds(
+        [
+          ...validatedPayers,
+          ...calculatedSplits,
+        ],
+        userId,
+    );
+    const creator = await User.findByPk(userId, {
+      attributes: ['name'],
+      transaction,
+    });
+
+    await createBulkNotifications(
+        notificationUserIds,
+        {
+          name: 'New expense',
+          message: `${creator?.name} added a new expense: ${expense.title}.`,
+          type: 'expense_created',
+        },
+        transaction,
+    );
 
     return expense;
   });
@@ -621,6 +685,18 @@ export const editExpense = async (
       );
     }
 
+    const existingPayers = await ExpensePayer.findAll({
+      where: {expenseId},
+      attributes: ['userId'],
+      transaction,
+    });
+
+    const existingSplits = await ExpenseSplit.findAll({
+      where: {expenseId},
+      attributes: ['userId'],
+      transaction,
+    });
+
     const financialUpdate =
       data.amount !== undefined ||
       data.splitType !== undefined ||
@@ -820,6 +896,43 @@ export const editExpense = async (
       },
       transaction,
     });
+    const notificationParticipants = [
+      ...existingPayers.map((payer) => ({
+        userId: payer.userId,
+      })),
+
+      ...existingSplits.map((split) => ({
+        userId: split.userId,
+      })),
+
+      ...(financialUpdate ?
+    [
+      ...(validatedPayers ?? []),
+      ...(calculatedSplits ?? []),
+    ] :
+    []),
+    ];
+
+    const notificationUserIds = getNotificationRecipientIds(
+        notificationParticipants,
+        userId,
+    );
+
+    const creator = await User.findByPk(userId, {
+      attributes: ['name'],
+      transaction,
+    });
+
+    await createBulkNotifications(
+        notificationUserIds,
+        {
+          name: 'Expense updated',
+          message: `The expense ${expense.title}
+           was updated by ${creator?.name}.`,
+          type: 'expense_updated',
+        },
+        transaction,
+    );
 
     return expense;
   });
@@ -846,6 +959,29 @@ export const deleteExpense = async (
           403,
       );
     }
+    const payers = await ExpensePayer.findAll({
+      where: {expenseId},
+      attributes: ['userId'],
+      transaction,
+    });
+
+    const splits = await ExpenseSplit.findAll({
+      where: {expenseId},
+      attributes: ['userId'],
+      transaction,
+    });
+
+    const notificationUserIds = getNotificationRecipientIds(
+        [
+          ...payers.map((payer) => ({
+            userId: payer.userId,
+          })),
+          ...splits.map((split) => ({
+            userId: split.userId,
+          })),
+        ],
+        userId,
+    );
 
     await createActivity({
       actorUserId: userId,
@@ -861,6 +997,20 @@ export const deleteExpense = async (
       },
       transaction,
     });
+    const creator = await User.findByPk(userId, {
+      attributes: ['name'],
+      transaction,
+    });
+    await createBulkNotifications(
+        notificationUserIds,
+        {
+          name: 'Expense deleted',
+          message: `The expense "${expense.title}"
+           was deleted by ${creator?.name}.`,
+          type: 'expense_deleted',
+        },
+        transaction,
+    );
 
     await expense.destroy({transaction});
   });

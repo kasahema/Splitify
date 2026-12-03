@@ -4,7 +4,7 @@ import {
   getGroupBalances,
   getFriendBalances,
   getOverallBalances,
-} from '../services/balanceService.js';
+} from '../services/index.js';
 import type {AuthRequest} from '../middleware/authMiddleware.js';
 
 export const getGroupBalancesController = async (

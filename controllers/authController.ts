@@ -7,7 +7,7 @@ import {
   deleteAccount,
   forgotPassword,
   resetPassword,
-} from '../services/authService.js';
+} from '../services/index.js';
 
 import {AuthRequest} from '../middleware/authMiddleware.js';
 import {getCurrentUser} from '../services/authService.js';
