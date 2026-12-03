@@ -7,7 +7,7 @@ import {
   inviteFriend,
   removeFriend,
   type GetFriendsFilters,
-} from '../services/friendService.js';
+} from '../services/index.js';
 
 export const addFriendController = async (
     req: AuthRequest,

@@ -10,7 +10,7 @@ import {
   deleteExpense,
   getFriendExpenseHistory,
   getGroupExpenseHistory,
-} from '../services/expenses/expenseService.js';
+} from '../services/index.js';
 
 import AppError from '../utils/AppError.js';
 

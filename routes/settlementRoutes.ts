@@ -12,7 +12,7 @@ import {
   deleteSettlementController,
   getFriendSettlementHistoryController,
   getGroupSettlementHistoryController,
-} from '../controllers/settlementController.js';
+} from '../controllers/index.js';
 
 const router = Router();
 

@@ -5,8 +5,6 @@ type NotificationType =
   | 'expense_created'
   | 'expense_updated'
   | 'expense_deleted'
-  | 'group_added'
-  | 'payment_received';
 
 interface NotificationAttributes {
   id: string;
@@ -67,8 +65,6 @@ const Notifications = sequelize.define<NotificationInstance>('Notifications',
             'expense_created',
             'expense_updated',
             'expense_deleted',
-            'group_added',
-            'payment_received',
         ),
         allowNull: false,
       },

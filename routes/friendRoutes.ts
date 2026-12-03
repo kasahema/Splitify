@@ -11,7 +11,7 @@ import {
   getFriendByIdController,
   inviteFriendController,
   removeFriendController,
-} from '../controllers/friendController.js';
+} from '../controllers/index.js';
 
 import {getFriendBalancesController} from '../controllers/balanceController.js';
 

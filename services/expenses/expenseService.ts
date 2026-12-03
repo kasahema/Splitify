@@ -36,7 +36,7 @@ import type {
 } from './expensePayerService.js';
 
 import {createActivity} from '../activityService.js';
-import {createBulkNotifications} from '../index.js';
+import {createBulkNotifications} from '../notificationService.js';
 
 type CreateGroupExpenseInput = {
   title: string;

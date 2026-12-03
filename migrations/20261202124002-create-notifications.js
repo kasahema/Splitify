@@ -36,8 +36,6 @@ export async function up(queryInterface, Sequelize) {
         'expense_created',
         'expense_updated',
         'expense_deleted',
-        'group_added',
-        'payment_received'
       ),
       allowNull: false,
     },

@@ -7,7 +7,7 @@ import {
   deleteSettlement,
   getFriendSettlementHistory,
   getGroupSettlementHistory,
-} from '../services/settlementService.js';
+} from '../services/index.js';
 
 export const createSettlementController = async (
     req: AuthRequest,

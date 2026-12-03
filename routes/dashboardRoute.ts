@@ -1,5 +1,5 @@
 import {Router} from 'express';
-import {getDashboardController} from '../controllers/dashboardController.js';
+import {getDashboardController} from '../controllers/index.js';
 import authMiddleware from '../middleware/authMiddleware.js';
 
 const router = Router();

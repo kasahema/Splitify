@@ -1,5 +1,5 @@
 import {Router} from 'express';
-import {getActivitiesController} from '../controllers/activityController.js';
+import {getActivitiesController} from '../controllers/index.js';
 import authMiddleware from '../middleware/authMiddleware.js';
 import {validate} from '../middleware/validate.js';
 import {getActivitiesSchema} from '../validations/activityValidation.js';

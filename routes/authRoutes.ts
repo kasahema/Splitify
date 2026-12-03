@@ -8,7 +8,7 @@ import {
   deleteAccountController,
   forgotPasswordController,
   resetPasswordController,
-} from '../controllers/authController.js';
+} from '../controllers/index.js';
 import {validate} from '../middleware/validate.js';
 import {
   registerSchema,

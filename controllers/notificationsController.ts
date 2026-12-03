@@ -5,7 +5,7 @@ import {
   markNotificationAsRead,
   getUnreadNotificationCount,
   markAllNotificationsAsRead,
-} from '../services/notificationService.js';
+} from '../services/index.js';
 
 import {AuthRequest} from '../middleware/authMiddleware.js';
 

@@ -12,7 +12,7 @@ import {
   getExpenses,
   editExpenseDetails,
   deleteExpenseDetails,
-} from '../controllers/expenseController.js';
+} from '../controllers/index.js';
 
 const router = Router();
 

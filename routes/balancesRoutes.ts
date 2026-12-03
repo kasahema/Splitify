@@ -2,7 +2,7 @@ import {Router} from 'express';
 import authMiddleware from '../middleware/authMiddleware.js';
 import {
   getOverallBalanceController,
-} from '../controllers/balanceController.js';
+} from '../controllers/index.js';
 
 const router = Router();
 

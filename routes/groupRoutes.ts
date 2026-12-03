@@ -15,7 +15,7 @@ import {
   addGroupMemberController,
   removeGroupMemberController,
   archiveGroupController,
-} from '../controllers/groupController.js';
+} from '../controllers/index.js';
 
 import {getGroupBalancesController} from '../controllers/balanceController.js';
 

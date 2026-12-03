@@ -10,7 +10,7 @@ import {
   removeGroupMember,
   archiveGroup,
   type GetUserGroupsFilters,
-} from '../services/groupService.js';
+} from '../services/index.js';
 
 export const createGroupController = async (
     req: AuthRequest,
